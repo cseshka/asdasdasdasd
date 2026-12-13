@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "hitindicator",
+  "version": "${version}",
+  "name": "Hit Indicator",
+  "description": "Клиентский HUD: показывает, какой удар доступен прямо сейчас — CRITICAL, SPRINT или NORMAL. Только отображение, ничего не автоматизирует.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.hitindicator.HitIndicatorClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
