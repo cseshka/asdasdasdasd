@@ -1,5 +1,6 @@
 package com.hitindicator;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.effect.StatusEffects;
 
@@ -7,18 +8,19 @@ import net.minecraft.entity.effect.StatusEffects;
 public final class HitState {
     private HitState() {}
 
-    /** Порог готовности, как в ваниле: крит и спринт-нокбэк требуют cooldown > 0.9. */
     public static final float READY = 0.9f;
 
     public static float cooldown(ClientPlayerEntity p) {
         return Math.min(1f, p.getAttackCooldownProgress(0.0f));
     }
 
-    public static boolean cooldownReady(ClientPlayerEntity p) {
-        return cooldown(p) > READY;
+    /** Спринт-хит: одновременно зажаты Ctrl и W. */
+    public static boolean sprintKeys() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        return mc.options.sprintKey.isPressed() && mc.options.forwardKey.isPressed();
     }
 
-    /** Условия ванильного крита (кроме кулдауна). Спринт крит запрещает. */
+    /** Условия ванильного крита (кроме кулдауна). Спринт крит отменяет. */
     public static boolean critConditions(ClientPlayerEntity p) {
         return !p.isOnGround()
                 && p.fallDistance > 0
@@ -28,14 +30,14 @@ public final class HitState {
                 && !p.hasVehicle()
                 && !p.isGliding()
                 && !p.getAbilities().flying
-                && !p.isSprinting();
+                && !p.isSprinting()
+                && !sprintKeys();
     }
 
-    /** Какой удар доступен прямо сейчас; null — кулдаун ещё не восстановился. */
+    /** Какой удар будет, если ударить прямо сейчас (кулдаун не учитывается). */
     public static HitType current(ClientPlayerEntity p) {
-        if (!cooldownReady(p)) return null;
         if (critConditions(p)) return HitType.CRITICAL;
-        if (p.isSprinting()) return HitType.SPRINT; // sprint включается зажатым Ctrl
+        if (sprintKeys()) return HitType.SPRINT;
         return HitType.NORMAL;
     }
 }
